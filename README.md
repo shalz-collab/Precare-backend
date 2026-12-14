@@ -170,5 +170,10 @@ The database is Neon's free Postgres, because Render's free Postgres is deleted 
 Limits of the free setup:
 - Uploaded report files are stored on the instance's disk and are lost on restart or redeploy.
   The analysis results are kept in the database.
-- E-mail is only logged, so password-reset codes are not delivered until an e-mail provider is
-  configured (see `notify/NotificationService`).
+- E-mail: password-reset codes are sent with Brevo (free: 300 e-mails a day) once `BREVO_API_KEY`
+  and `PRECARE_MAIL_FROM` are set; without them e-mails are only logged. Brevo is called over HTTPS
+  because Render's free plan blocks SMTP. To set it up: create a free account at
+  [brevo.com](https://www.brevo.com), add and verify your sender address under *Senders, domains &
+  dedicated IPs → Senders*, create a key under *SMTP & API → API keys*, then set both variables in
+  Render. With only a single verified address (no domain of your own), some inboxes may file the
+  e-mails as spam; authenticating a domain in Brevo fixes that.

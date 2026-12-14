@@ -123,6 +123,14 @@ precare:
         model: ${PRECARE_CLAUDE_MODEL:claude-opus-5-5}
         key-required: true
         reasoning-effort: ""
+  mail:
+    # Transactional e-mail (password-reset codes) via Brevo's HTTPS API; free plan: 300 e-mails/day.
+    # Leave BREVO_API_KEY empty to only log e-mails. PRECARE_MAIL_FROM must be a sender verified in Brevo.
+    brevo:
+      api-key: ${BREVO_API_KEY:}
+      base-url: ${BREVO_BASE_URL:https://api.brevo.com}
+    from-address: ${PRECARE_MAIL_FROM:}
+    from-name: ${PRECARE_MAIL_FROM_NAME:PreCare}
   dev:
     # Local testing only: log e-mail bodies (password-reset codes). Keep false anywhere real users sign in.
     log-email-bodies: ${PRECARE_DEV_LOG_EMAIL_BODIES:false}

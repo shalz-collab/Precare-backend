@@ -34,6 +34,12 @@ services:
           -XX:ReservedCodeCacheSize=48m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1
       - key: SERVER_TOMCAT_THREADS_MAX
         value: "20"
+      # E-mail for password-reset codes via Brevo's HTTPS API (Render's free plan blocks SMTP).
+      # PRECARE_MAIL_FROM must be a sender address verified in Brevo.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: PRECARE_MAIL_FROM
+        sync: false
       # Optional free AI keys for Maya (leave empty to use the built-in rules).
       - key: GEMINI_API_KEY
         sync: false
