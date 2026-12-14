@@ -48,7 +48,9 @@ public final class AuthDtos {
     public record ForgotPasswordRequest(@NotBlank @Email String email) {
     }
 
-    public record ResetPasswordRequest(@NotBlank String token, @NotBlank @Size(min = 8, max = 128) String newPassword) {
+    /** {@code token} is the 6-digit code from the reset e-mail; it is only valid together with the e-mail. */
+    public record ResetPasswordRequest(@NotBlank @Email String email, @NotBlank String token,
+                                       @NotBlank @Size(min = 8, max = 128) String newPassword) {
     }
 
     public record ChangePasswordRequest(@NotBlank String currentPassword,

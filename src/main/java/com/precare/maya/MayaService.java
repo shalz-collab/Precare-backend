@@ -8,6 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Pattern;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import com.precare.ai.ChatProvider;
 import com.precare.auth.Repositories.UserRepository;
 import com.precare.auth.User;
 import com.precare.common.ApiException;
+import com.precare.common.Json;
 import com.precare.config.PreCareProperties;
 import com.precare.health.HealthMetricRepository;
 import com.precare.reports.Report;
@@ -65,18 +68,34 @@ public class MayaService {
             throw ApiException.badRequest("message is too long (max " + MAX_MESSAGE_CHARS + " characters)");
         }
         User user = users.findById(userId).orElseThrow(() -> ApiException.notFound("User not found"));
-        String latestRisk = reports.findFirstByUserIdOrderByCreatedAtDesc(userId).map(Report::getRiskLevel).orElse(null);
+        Report latest = reports.findFirstByUserIdOrderByCreatedAtDesc(userId).orElse(null);
+        String latestRisk = latest == null ? null : latest.getRiskLevel();
 
         List<MayaMessage> recent = recent(userId, 10);
         messages.save(new MayaMessage(userId, "user", message));
 
         String answeredBy = "rules";
-        String reply = MayaRules.topicReply(message).orElse(null);
+        String reply = null;
+        // "Is MY hemoglobin low?" needs her own numbers: let the AI (which sees them) answer first.
+        // The topic rules are generic, so they go first only for general questions.
+        boolean personal = PERSONAL.matcher(message.toLowerCase(Locale.ROOT)).find();
+        if (personal && !MayaRules.isEmergency(message)) {
+            var fromAi = ai.reply(systemPrompt(userId, latestRisk, latest), toTurns(recent), message);
+            if (fromAi.isPresent()) {
+                reply = fromAi.get().text();
+                answeredBy = fromAi.get().provider();
+            }
+        }
+        if (reply == null) {
+            reply = MayaRules.topicReply(message)
+                    .map(topic -> personal ? personalNote(message, latest).map(n -> n + "\n\n" + topic).orElse(topic) : topic)
+                    .orElse(null);
+        }
         if (reply == null && MayaRules.isGreeting(message)) {
             reply = MayaRules.greeting(user.firstName());
         }
-        if (reply == null) {
-            var fromAi = ai.reply(systemPrompt(userId, latestRisk), toTurns(recent), message);
+        if (reply == null && !personal) {
+            var fromAi = ai.reply(systemPrompt(userId, latestRisk, latest), toTurns(recent), message);
             if (fromAi.isPresent()) {
                 reply = fromAi.get().text();
                 answeredBy = fromAi.get().provider();
@@ -112,10 +131,61 @@ public class MayaService {
         return out;
     }
 
-    private String systemPrompt(Long userId, String latestRisk) {
+    /** Words that make a question about the user's own results rather than general advice. */
+    private static final Pattern PERSONAL = Pattern.compile("\\b(my|mine|am i|do i|is it normal for me|my report)\\b");
+
+    /** Report indicator names to quote for each topic of a personal question. */
+    private static final Map<Pattern, List<String>> TOPIC_INDICATORS = Map.of(
+            Pattern.compile("\\b(hemoglobin|hb|anemi[ac]|anaemi[ac]|iron)\\b"), List.of("Hemoglobin"),
+            Pattern.compile("\\b(bp|blood pressure|hypertension|preeclampsia)\\b"), List.of("Blood Pressure", "Urine Protein"),
+            Pattern.compile("\\b(sugar|glucose|diabetes|gdm)\\b"), List.of("Blood Sugar", "Blood Glucose"),
+            Pattern.compile("\\b(thyroid|tsh)\\b"), List.of("TSH"),
+            Pattern.compile("\\b(platelets?)\\b"), List.of("Platelet"),
+            Pattern.compile("\\b(heart ?rate|fhr|baby'?s heart)\\b"), List.of("Fetal Heart Rate"));
+
+    /**
+     * For a personal question answered by the topic rules: one line quoting the matching values from
+     * her latest report, so "is my hemoglobin low?" gets her number, not only general advice.
+     */
+    private Optional<String> personalNote(String message, Report latest) {
+        if (latest == null || !shareHealthContext) {
+            return Optional.empty();
+        }
+        String msg = message.toLowerCase(Locale.ROOT);
+        List<String> wanted = TOPIC_INDICATORS.entrySet().stream()
+                .filter(e -> e.getKey().matcher(msg).find())
+                .flatMap(e -> e.getValue().stream())
+                .toList();
+        if (wanted.isEmpty()) {
+            return Optional.empty();
+        }
+        List<String> lines = new ArrayList<>();
+        for (Map<String, Object> ind : Json.readList(latest.getIndicators())) {
+            String name = String.valueOf(ind.get("name"));
+            if (wanted.stream().noneMatch(name::startsWith)) {
+                continue;
+            }
+            boolean abnormal = "abnormal".equals(ind.get("status"));
+            lines.add("• **%s**: %s (normal %s) — %s".formatted(name, ind.get("value"), ind.get("normal_range"),
+                    abnormal ? "**outside the normal range**" : "within the normal range"));
+        }
+        if (lines.isEmpty()) {
+            return Optional.of("I couldn't find that value in your latest report (" + latest.getFilename()
+                    + "). Here is general guidance:");
+        }
+        return Optional.of("📋 **From your latest report** (" + latest.getFilename() + "):\n" + String.join("\n", lines)
+                + "\n\nPlease discuss these results with your doctor. General guidance:");
+    }
+
+    private String systemPrompt(Long userId, String latestRisk, Report latest) {
         if (!shareHealthContext) {
             latestRisk = null;
         }
+        String reportValues = !shareHealthContext || latest == null ? "None."
+                : Json.readList(latest.getIndicators()).stream()
+                        .map(i -> "%s: %s (normal %s, %s)".formatted(i.get("name"), i.get("value"),
+                                i.get("normal_range"), i.get("status")))
+                        .reduce((a, b) -> a + "; " + b).orElse("No measurements found.");
         String vitals = !shareHealthContext ? "Not shared with this assistant." : metrics.findFirstByUserIdOrderByCreatedAtDesc(userId)
                 .map(m -> String.format(Locale.ROOT,
                         "Hemoglobin: %.1f g/dL, BP: %d/%d mmHg, Glucose: %.0f mg/dL, Weight: %.1f kg",
@@ -135,8 +205,9 @@ public class MayaService {
 
                 Context:
                 Latest report risk: %s
+                Latest report values: %s
                 Latest vitals: %s
-                """.formatted(NON_HEALTH_REPLY, latestRisk == null ? "N/A" : latestRisk, vitals);
+                """.formatted(NON_HEALTH_REPLY, latestRisk == null ? "N/A" : latestRisk, reportValues, vitals);
     }
 
     private static List<ChatProvider.Turn> toTurns(List<MayaMessage> rows) {

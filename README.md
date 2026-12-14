@@ -113,7 +113,7 @@ All endpoints need `Authorization: Bearer <access_token>` unless marked *public*
 - **System:** `GET /health` *(public)*, `GET /actuator/health` *(public)*
 - **Auth:**
   - Sign-up and sign-in: `POST /auth/signup`, `/auth/register`, `/auth/login`, `/auth/login/legacy`, `/auth/refresh`, `/auth/google` *(all public)*
-  - Passwords: `POST /auth/forgot-password`, `/auth/reset-password` *(public)*; `POST /auth/change-password`
+  - Passwords: `POST /auth/forgot-password` e-mails a 6-digit code (30 min, newest only, dies after 5 wrong tries); `POST /auth/reset-password` takes `email`, `token` (the code) and `new_password` *(both public)*; `POST /auth/change-password`
   - Account: `GET`/`PATCH /auth/me`, `POST /auth/logout`
   - Emergency contacts: `POST`/`GET /auth/emergency-contacts`, `DELETE /auth/emergency-contacts/{id}`
 - **Reports:** `POST /reports/upload` (multipart: `file`, optional `user_id`, `patient_name`, `lat`, `lon`), `GET /reports`, `GET /reports/{id}`, `GET /reports/{id}/file`, `POST /reports/{id}/confirm`, `POST /reports/{id}/extract`, `GET /reports/user/{userId}`, `GET /reports/all` *(clinical roles)*

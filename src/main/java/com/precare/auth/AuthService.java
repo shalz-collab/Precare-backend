@@ -1,5 +1,9 @@
 package com.precare.auth;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -184,23 +188,45 @@ public class AuthService {
     @Transactional
     public void requestPasswordReset(String rawEmail) {
         users.findByEmail(normalizeEmail(rawEmail)).filter(User::isActive).ifPresent(user -> {
-            String raw = PublicIds.randomToken(32);
-            resetTokens.save(new PasswordResetToken(user.getId(), PasswordHasher.sha256Hex(raw),
-                    Instant.now().plus(props.auth().passwordResetTtl())));
+            // Only the newest code works: requesting another one cancels the earlier ones.
+            resetTokens.findByUserIdAndUsedFalse(user.getId()).forEach(PasswordResetToken::markUsed);
+            String code = String.format(Locale.ROOT, "%06d", RESET_CODES.nextInt(1_000_000));
+            Duration ttl = props.auth().passwordResetTtl();
+            resetTokens.save(new PasswordResetToken(user.getId(), resetCodeHash(user.getId(), code),
+                    Instant.now().plus(ttl)));
             notifications.sendEmail(user.getEmail(), "Reset your PreCare password",
-                    "Use this code to reset your password: " + raw);
+                    "Your PreCare password reset code is " + code + ". It expires in " + ttl.toMinutes()
+                            + " minutes. If you didn't ask to reset your password, you can ignore this e-mail.");
         });
     }
 
-    @Transactional
-    public void resetPassword(String rawToken, String newPassword) {
-        PasswordResetToken token = resetTokens.findByTokenHash(PasswordHasher.sha256Hex(rawToken))
+    /**
+     * Checks the 6-digit code for this e-mail. Wrong guesses are counted (and kept even though the
+     * request fails) so the code dies after {@link PasswordResetToken#MAX_ATTEMPTS} tries.
+     */
+    @Transactional(noRollbackFor = ApiException.class)
+    public void resetPassword(String rawEmail, String rawCode, String newPassword) {
+        ApiException invalid = ApiException.badRequest("Invalid or expired reset code");
+        User user = users.findByEmail(normalizeEmail(rawEmail)).filter(User::isActive).orElseThrow(() -> invalid);
+        PasswordResetToken token = resetTokens.findFirstByUserIdAndUsedFalseOrderByCreatedAtDesc(user.getId())
                 .filter(t -> t.isUsable(Instant.now()))
-                .orElseThrow(() -> ApiException.badRequest("Invalid or expired reset token"));
-        User user = users.findById(token.getUserId()).orElseThrow(() -> ApiException.badRequest("Invalid reset token"));
+                .orElseThrow(() -> invalid);
+        String code = rawCode == null ? "" : rawCode.replaceAll("\\s", "");
+        if (!MessageDigest.isEqual(resetCodeHash(user.getId(), code).getBytes(StandardCharsets.US_ASCII),
+                token.getTokenHash().getBytes(StandardCharsets.US_ASCII))) {
+            token.recordFailedAttempt();
+            throw invalid;
+        }
         user.setPasswordHash(hasher.hash(newPassword));
         token.markUsed();
         refreshTokens.revokeAllForUser(user.getId());
+    }
+
+    private static final SecureRandom RESET_CODES = new SecureRandom();
+
+    /** Salted with the user id, so equal codes of different users never share a hash. */
+    private static String resetCodeHash(Long userId, String code) {
+        return PasswordHasher.sha256Hex("reset:" + userId + ":" + code);
     }
 
     @Transactional

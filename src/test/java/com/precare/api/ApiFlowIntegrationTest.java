@@ -22,7 +22,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 
+import com.precare.notify.NotificationService;
 import com.precare.reports.ReportService;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -58,6 +62,9 @@ class ApiFlowIntegrationTest {
 
     @LocalServerPort
     int port;
+
+    @MockitoSpyBean
+    NotificationService notifications;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -188,6 +195,49 @@ class ApiFlowIntegrationTest {
     }
 
     @Test
+    void passwordResetWithSixDigitCodeLocksAfterFiveWrongGuesses() throws Exception {
+        Res signup = signup("PATIENT", null);
+        String email = (String) ((Map<?, ?>) signup.body().get("user")).get("email");
+
+        String first = requestResetCode(email);
+        assertThat(first).matches("\\d{6}");
+        String code = requestResetCode(email); // a new code cancels the previous one
+        if (!code.equals(first)) {
+            assertThat(reset(email, first, "BrandNew123").status()).isEqualTo(400);
+        }
+        // Another user's e-mail with this code fails.
+        assertThat(reset("someone-else@example.com", code, "BrandNew123").status()).isEqualTo(400);
+
+        String wrong = code.equals("000000") ? "111111" : "000000";
+        for (int i = 0; i < 4; i++) {
+            assertThat(reset(email, wrong, "BrandNew123").status()).isEqualTo(400);
+        }
+        // The 5th wrong guess (or 4th, if the cancelled code counted) uses up the code; the right one then fails too.
+        reset(email, wrong, "BrandNew123");
+        assertThat(reset(email, code, "BrandNew123").status()).isEqualTo(400);
+
+        String fresh = requestResetCode(email);
+        assertThat(reset(email, fresh.substring(0, 3) + " " + fresh.substring(3), "BrandNew123").status())
+                .isEqualTo(200);
+        assertThat(post("/auth/login", null, Map.of("email", email, "password", "BrandNew123")).status()).isEqualTo(200);
+        assertThat(reset(email, fresh, "Another123").status()).as("codes are single-use").isEqualTo(400);
+    }
+
+    private String requestResetCode(String email) throws Exception {
+        Mockito.clearInvocations(notifications);
+        assertThat(post("/auth/forgot-password", null, Map.of("email", email)).status()).isEqualTo(200);
+        ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
+        Mockito.verify(notifications).sendEmail(Mockito.eq(email), Mockito.anyString(), body.capture());
+        var m = java.util.regex.Pattern.compile("\\b(\\d{6})\\b").matcher(body.getValue());
+        assertThat(m.find()).as(body.getValue()).isTrue();
+        return m.group(1);
+    }
+
+    private Res reset(String email, String code, String newPassword) throws Exception {
+        return post("/auth/reset-password", null, Map.of("email", email, "token", code, "new_password", newPassword));
+    }
+
+    @Test
     void warningReportAutoSchedulesAppointmentThatUserConfirms() throws Exception {
         String token = (String) signup("PATIENT", null).body().get("access_token");
 
@@ -202,6 +252,13 @@ class ApiFlowIntegrationTest {
         @SuppressWarnings("unchecked")
         Map<String, Object> appt = (Map<String, Object>) get("/appointments", token).list().get(0);
         assertThat(appt).containsEntry("status", "CONFIRMED").containsKeys("doctor", "hospital", "time", "date");
+
+        // A personal question gets her own value from the latest report, not only general advice.
+        Res mine = post("/maya/chat", token, Map.of("message", "Is my hemoglobin low?"));
+        assertThat((String) mine.body().get("reply")).contains("From your latest report").contains("10.6 g/dL")
+                .contains("outside the normal range").contains("Boosting Hemoglobin");
+        Res general = post("/maya/chat", token, Map.of("message", "What is hemoglobin?"));
+        assertThat((String) general.body().get("reply")).doesNotContain("From your latest report");
     }
 
     @Test

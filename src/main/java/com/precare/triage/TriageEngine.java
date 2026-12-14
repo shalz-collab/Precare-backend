@@ -158,6 +158,12 @@ public class TriageEngine {
 
     /** Returns the extracted patient name, or {@code "Patient"} when none could be found. */
     public String extractPatientName(String text, String filename) {
+        String fromText = extractNameFromText(text);
+        return fromText != null ? fromText : nameFromFilename(filename);
+    }
+
+    /** The patient name stated in the report text, or {@code null} if it states none. */
+    String extractNameFromText(String text) {
         String clean = NON_ASCII.matcher(text).replaceAll(" ");
         for (Pattern p : NAME_PATTERNS) {
             Matcher m = p.matcher(clean);
@@ -168,6 +174,11 @@ public class TriageEngine {
                 }
             }
         }
+        return null;
+    }
+
+    /** Best-effort guess from a file name such as {@code Lakshmi_Devi_report.pdf}; {@code "Patient"} if none. */
+    String nameFromFilename(String filename) {
         if (filename != null && !filename.isEmpty()) {
             String stem = stem(filename).replace("_", " ").replace("-", " ");
             stem = FILENAME_NOISE.matcher(stem).replaceAll("").strip();
@@ -190,6 +201,11 @@ public class TriageEngine {
             }
         }
         return "Patient";
+    }
+
+    private static boolean isPlaceholderName(String name) {
+        return List.of("test", "patient", "user", "test patient", "sample", "dummy", "demo", "null")
+                .contains(name.toLowerCase(Locale.ROOT));
     }
 
     static String cleanPatientName(String name) {
@@ -433,9 +449,14 @@ public class TriageEngine {
      * @param fallbackName name to use when the report does not state the patient's name
      */
     public Assessment analyze(String extractedText, String filename, String fallbackName) {
-        String raw = extractPatientName(extractedText, filename);
-        String patientName = List.of("test", "patient", "user", "test patient", "sample", "dummy", "demo", "null")
-                .contains(raw.toLowerCase(Locale.ROOT)) ? fallbackName : raw;
+        // A name stated in the report wins. Otherwise use the account holder's name: guessing from the
+        // file name turns "warning_report.pdf" or "labs.pdf" into a patient called "Warning" or "Labs".
+        // (The original Python guessed from the file name first; this is a deliberate fix.)
+        String raw = extractNameFromText(extractedText);
+        if (raw == null || isPlaceholderName(raw)) {
+            raw = fallbackName != null && !fallbackName.isBlank() ? fallbackName : nameFromFilename(filename);
+        }
+        String patientName = isPlaceholderName(raw) && fallbackName != null ? fallbackName : raw;
 
         OptionalInt ageOpt = extractMotherAge(extractedText);
         Integer age = ageOpt.isPresent() ? ageOpt.getAsInt() : null;

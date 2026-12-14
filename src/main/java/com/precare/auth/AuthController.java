@@ -95,7 +95,7 @@ public class AuthController {
 
     @PostMapping("/reset-password")
     public MessageResponse resetPassword(@Valid @RequestBody AuthDtos.ResetPasswordRequest body) {
-        auth.resetPassword(body.token(), body.newPassword());
+        auth.resetPassword(body.email(), body.token(), body.newPassword());
         return new MessageResponse("success", "Password updated. Please sign in again.");
     }
 

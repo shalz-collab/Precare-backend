@@ -123,5 +123,8 @@ precare:
         model: ${PRECARE_CLAUDE_MODEL:claude-opus-5-5}
         key-required: true
         reasoning-effort: ""
+  dev:
+    # Local testing only: log e-mail bodies (password-reset codes). Keep false anywhere real users sign in.
+    log-email-bodies: ${PRECARE_DEV_LOG_EMAIL_BODIES:false}
   cors:
     allowed-origins: ${PRECARE_CORS_ORIGINS:http://localhost:3000,http://localhost:5173}

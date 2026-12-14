@@ -37,6 +37,10 @@ public final class Repositories {
 
     public interface PasswordResetTokenRepository extends JpaRepository<PasswordResetToken, Long> {
         Optional<PasswordResetToken> findByTokenHash(String tokenHash);
+
+        Optional<PasswordResetToken> findFirstByUserIdAndUsedFalseOrderByCreatedAtDesc(Long userId);
+
+        List<PasswordResetToken> findByUserIdAndUsedFalse(Long userId);
     }
 
     public interface EmergencyContactRepository extends JpaRepository<EmergencyContact, Long> {

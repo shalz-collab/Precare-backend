@@ -51,6 +51,12 @@ public final class MayaRules {
         return Pattern.compile(regex);
     }
 
+    /** True if the message describes an emergency symptom (always answered by the rules, never the AI). */
+    public static boolean isEmergency(String userMessage) {
+        String msg = userMessage.toLowerCase(Locale.ROOT);
+        return EMERGENCY_KEYWORDS.stream().anyMatch(msg::contains);
+    }
+
     /** An answer from the topic rules, if any topic matched. Greetings are handled separately. */
     public static Optional<String> topicReply(String userMessage) {
         String msg = userMessage.toLowerCase(Locale.ROOT).strip();

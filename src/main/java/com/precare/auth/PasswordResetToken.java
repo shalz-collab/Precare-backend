@@ -30,6 +30,9 @@ public class PasswordResetToken {
     @Column(nullable = false)
     private boolean used;
 
+    @Column(nullable = false)
+    private int attempts;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -48,6 +51,17 @@ public class PasswordResetToken {
     }
 
     public Long getUserId() { return userId; }
-    public boolean isUsable(Instant now) { return !used && expiresAt.isAfter(now); }
+    public String getTokenHash() { return tokenHash; }
+    public boolean isUsable(Instant now) { return !used && expiresAt.isAfter(now) && attempts < MAX_ATTEMPTS; }
     public void markUsed() { this.used = true; }
+
+    /** Wrong guesses allowed before the code stops working (a 6-digit code has 1,000,000 values). */
+    public static final int MAX_ATTEMPTS = 5;
+
+    public void recordFailedAttempt() {
+        attempts++;
+        if (attempts >= MAX_ATTEMPTS) {
+            used = true;
+        }
+    }
 }
