@@ -26,6 +26,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
+import com.precare.auth.GoogleIdTokenVerifier;
+import com.precare.common.ApiException;
 import com.precare.notify.NotificationService;
 import com.precare.reports.ReportService;
 
@@ -65,6 +67,9 @@ class ApiFlowIntegrationTest {
 
     @MockitoSpyBean
     NotificationService notifications;
+
+    @MockitoSpyBean // a spy, so the real bean is still created by Spring
+    GoogleIdTokenVerifier google;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -221,6 +226,36 @@ class ApiFlowIntegrationTest {
                 .isEqualTo(200);
         assertThat(post("/auth/login", null, Map.of("email", email, "password", "BrandNew123")).status()).isEqualTo(200);
         assertThat(reset(email, fresh, "Another123").status()).as("codes are single-use").isEqualTo(400);
+    }
+
+    @Test
+    void googleSignInCreatesPatientOrSignsInExistingAccount() throws Exception {
+        String newEmail = uniqueEmail();
+        Mockito.doReturn(new GoogleIdTokenVerifier.Identity("g-1", newEmail.toUpperCase(), "Asha Google"))
+                .when(google).verify("new-user-token");
+        Res created = post("/auth/google", null, Map.of("id_token", "new-user-token"));
+        assertThat(created.status()).as(created.raw()).isEqualTo(200);
+        assertThat(created.map("user")).containsEntry("email", newEmail).containsEntry("full_name", "Asha Google")
+                .containsEntry("role", "PATIENT");
+        String token = (String) created.body().get("access_token");
+        assertThat(get("/auth/me", token).status()).isEqualTo(200);
+
+        // Signing in again reuses the same account.
+        Res again = post("/auth/google", null, Map.of("id_token", "new-user-token"));
+        assertThat(again.map("user").get("id")).isEqualTo(created.map("user").get("id"));
+
+        // Someone who registered with a password can also use Google with the same e-mail.
+        Res signup = signup("PATIENT", null);
+        String email = (String) signup.map("user").get("email");
+        Mockito.doReturn(new GoogleIdTokenVerifier.Identity("g-2", email, "Other Name"))
+                .when(google).verify("existing-user-token");
+        Res linked = post("/auth/google", null, Map.of("id_token", "existing-user-token"));
+        assertThat(linked.status()).isEqualTo(200);
+        assertThat(linked.map("user").get("id")).isEqualTo(signup.map("user").get("id"));
+
+        Mockito.doThrow(ApiException.unauthorized("Google sign-in failed.")).when(google).verify("bad-token");
+        assertThat(post("/auth/google", null, Map.of("id_token", "bad-token")).status()).isEqualTo(401);
+        assertThat(post("/auth/google", null, Map.of()).status()).isEqualTo(400);
     }
 
     private String requestResetCode(String email) throws Exception {

@@ -28,7 +28,24 @@ public record PreCareProperties(
             /* Roles a user may pick for themselves at sign-up. ADMIN is never self-assignable. */
             List<String> selfRegistrationRoles,
             Duration passwordResetTtl,
-            Supabase supabase) {
+            Supabase supabase,
+            Google google) {
+    }
+
+    /**
+     * Sign in with Google. {@code clientIds} are the OAuth client IDs whose ID tokens are accepted
+     * (the token's audience): the Web client ID that Android passes as serverClientId, plus the iOS
+     * client ID if an iOS app is added.
+     */
+    public record Google(List<String> clientIds, String jwksUri) {
+        public List<String> acceptedClientIds() {
+            return clientIds == null ? List.of()
+                    : clientIds.stream().map(String::trim).filter(s -> !s.isEmpty()).toList();
+        }
+
+        public boolean configured() {
+            return !acceptedClientIds().isEmpty();
+        }
     }
 
     public record Supabase(String url, String anonKey) {

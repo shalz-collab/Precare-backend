@@ -63,6 +63,10 @@ precare:
     supabase:
       url: ${SUPABASE_URL:}
       anon-key: ${SUPABASE_ANON_KEY:}
+    google:
+      # Comma-separated OAuth client IDs (Web client ID used by the Android app; add the iOS one later).
+      client-ids: ${GOOGLE_CLIENT_IDS:}
+      jwks-uri: ${GOOGLE_JWKS_URI:https://www.googleapis.com/oauth2/v3/certs}
   storage:
     local-dir: ${PRECARE_STORAGE_DIR:./uploads}
     max-upload-bytes: 20971520

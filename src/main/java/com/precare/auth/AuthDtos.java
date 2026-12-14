@@ -57,8 +57,13 @@ public final class AuthDtos {
                                         @NotBlank @Size(min = 8, max = 128) String newPassword) {
     }
 
-    /** Supabase OAuth session handed over by the app after "Sign in with Google". */
-    public record GoogleSignInRequest(@NotBlank String accessToken, String refreshToken, Long expiresAt) {
+    /**
+     * "Sign in with Google". Native apps send the Google ID token ({@code id_token}) they got from
+     * Credential Manager (Android) or Google Sign-In (iOS). The older Supabase flow sends a Supabase
+     * session ({@code access_token}) instead.
+     */
+    public record GoogleSignInRequest(@Size(max = 8192) String idToken, @Size(max = 8192) String accessToken,
+                                      String refreshToken, Long expiresAt) {
     }
 
     public record UpdateProfileRequest(

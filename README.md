@@ -46,7 +46,8 @@ java -jar target/precare-backend-1.0.0.jar
 | `PRECARE_JWT_SECRET` | dev value; **required** with `postgres` | At least 32 bytes |
 | `PRECARE_ACCESS_TOKEN_TTL` / `PRECARE_REFRESH_TOKEN_TTL` | `60m` / `30d` | Token lifetimes |
 | `PRECARE_SELF_REGISTRATION_ROLES` | `PATIENT,DOCTOR,EMERGENCY,HEALTHCARE_STAFF` | Roles a user may pick at sign-up. `ADMIN` is never self-assignable. |
-| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | empty | Enables `POST /auth/google` (exchanges a Supabase session for a PreCare session) |
+| `GOOGLE_CLIENT_IDS` | empty | Enables Sign in with Google: `POST /auth/google` with `{"id_token": ...}` from Android Credential Manager or iOS Google Sign-In. Comma-separated OAuth client IDs accepted as the token audience |
+| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | empty | Older alternative: `POST /auth/google` with `{"access_token": ...}` exchanges a Supabase session for a PreCare session |
 | `PRECARE_STORAGE_DIR` | `./uploads` | Where uploaded reports are stored |
 | `PRECARE_TESSERACT_COMMAND` | `tesseract` | OCR binary for images and scanned PDFs |
 | `GEMINI_API_KEY` / `GROQ_API_KEY` / `OPENROUTER_API_KEY` | empty | Free-tier AI providers for Ask Maya (see below). Set any you have. |
@@ -177,3 +178,10 @@ Limits of the free setup:
   dedicated IPs → Senders*, create a key under *SMTP & API → API keys*, then set both variables in
   Render. With only a single verified address (no domain of your own), some inboxes may file the
   e-mails as spam; authenticating a domain in Brevo fixes that.
+- Sign in with Google: free. In [Google Cloud Console](https://console.cloud.google.com/auth/clients)
+  configure the OAuth consent screen, then create a **Web application** client (its ID goes in
+  `GOOGLE_CLIENT_IDS` and in the Android build as `-Pprecare.googleWebClientId`) and an **Android**
+  client with package `com.example.precarepregrancyai` and the SHA-1 of each signing key you use
+  (`keytool -list -v -keystore ~/.android/debug.keystore -storepass android` for debug builds).
+  Google signs ID tokens; the server checks them against Google's public keys, so no secret is needed.
+  A Google account whose e-mail matches an existing PreCare account signs in to that account.

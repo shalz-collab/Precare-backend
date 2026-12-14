@@ -42,6 +42,7 @@ public class AuthService {
     private final PasswordHasher hasher;
     private final JwtService jwt;
     private final SupabaseIdentityClient supabase;
+    private final GoogleIdTokenVerifier google;
     private final NotificationService notifications;
     private final PreCareProperties props;
     private final Set<Role> selfRegistrationRoles;
@@ -49,7 +50,7 @@ public class AuthService {
     public AuthService(UserRepository users, RefreshTokenRepository refreshTokens,
                        PasswordResetTokenRepository resetTokens, EmergencyContactRepository contacts,
                        PasswordHasher hasher, JwtService jwt, SupabaseIdentityClient supabase,
-                       NotificationService notifications, PreCareProperties props) {
+                       GoogleIdTokenVerifier google, NotificationService notifications, PreCareProperties props) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.resetTokens = resetTokens;
@@ -57,6 +58,7 @@ public class AuthService {
         this.hasher = hasher;
         this.jwt = jwt;
         this.supabase = supabase;
+        this.google = google;
         this.notifications = notifications;
         this.props = props;
         List<String> allowed = props.auth().selfRegistrationRoles() == null
@@ -164,7 +166,22 @@ public class AuthService {
     @Transactional
     public User signInWithSupabase(String accessToken) {
         SupabaseIdentityClient.Identity identity = supabase.verify(accessToken);
-        String email = normalizeEmail(identity.email());
+        return signInExternal(identity.email(), identity.fullName(), "SUPABASE");
+    }
+
+    /**
+     * Signs in with a verified Google ID token. A new e-mail creates a patient account; an existing
+     * account with the same (Google-verified) e-mail is signed in, so people who registered with a
+     * password can also use Google.
+     */
+    @Transactional
+    public User signInWithGoogle(String idToken) {
+        GoogleIdTokenVerifier.Identity identity = google.verify(idToken);
+        return signInExternal(identity.email(), identity.fullName(), "GOOGLE");
+    }
+
+    private User signInExternal(String rawEmail, String fullName, String provider) {
+        String email = normalizeEmail(rawEmail);
         return users.findByEmail(email).map(existing -> {
             if (!existing.isActive()) {
                 throw ApiException.forbidden("User is inactive");
@@ -173,10 +190,11 @@ public class AuthService {
         }).orElseGet(() -> {
             User u = new User();
             u.setEmail(email);
-            u.setFullName(identity.fullName());
-            // No usable password: the account signs in through the identity provider only.
+            u.setFullName(fullName);
+            // No usable password: the account signs in through the identity provider only
+            // (until the user sets one with "Forgot password").
             u.setPasswordHash(hasher.hash(PublicIds.randomToken(32)));
-            u.setAuthProvider("SUPABASE");
+            u.setAuthProvider(provider);
             u.setRole(Role.PATIENT);
             return users.save(u);
         });

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.precare.auth.AuthDtos.AuthResponse;
+import com.precare.common.ApiException;
 import com.precare.auth.AuthDtos.EmergencyContactRequest;
 import com.precare.auth.AuthDtos.EmergencyContactView;
 import com.precare.auth.AuthDtos.MessageResponse;
@@ -81,9 +82,17 @@ public class AuthController {
     }
 
     @PostMapping("/google")
-    @Operation(summary = "Sign in with a Supabase OAuth session (Google)")
+    @Operation(summary = "Sign in with Google: a Google ID token (native apps) or a Supabase OAuth session")
     public AuthResponse google(@Valid @RequestBody AuthDtos.GoogleSignInRequest body) {
-        return auth.issueSession(auth.signInWithSupabase(body.accessToken()));
+        User user;
+        if (body.idToken() != null && !body.idToken().isBlank()) {
+            user = auth.signInWithGoogle(body.idToken());
+        } else if (body.accessToken() != null && !body.accessToken().isBlank()) {
+            user = auth.signInWithSupabase(body.accessToken());
+        } else {
+            throw ApiException.badRequest("id_token is required");
+        }
+        return auth.issueSession(user);
     }
 
     @PostMapping("/forgot-password")

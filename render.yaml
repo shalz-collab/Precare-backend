@@ -40,6 +40,10 @@ services:
         sync: false
       - key: PRECARE_MAIL_FROM
         sync: false
+      # Sign in with Google: OAuth client ID(s) whose ID tokens are accepted, comma-separated
+      # (the Web client ID the Android app uses; add the iOS client ID if there is an iOS app).
+      - key: GOOGLE_CLIENT_IDS
+        sync: false
       # Optional free AI keys for Maya (leave empty to use the built-in rules).
       - key: GEMINI_API_KEY
         sync: false
