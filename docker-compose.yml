@@ -1,0 +1,45 @@
+# Local production-like stack: PostgreSQL + PreCare API.
+# Usage:  PRECARE_JWT_SECRET=$(openssl rand -base64 48) docker compose up --build
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: precare
+      POSTGRES_USER: precare
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-precare}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U precare -d precare"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://db:5432/precare
+      DB_USERNAME: precare
+      DB_PASSWORD: ${DB_PASSWORD:-precare}
+      PRECARE_JWT_SECRET: ${PRECARE_JWT_SECRET:?set PRECARE_JWT_SECRET (>= 32 bytes)}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OLLAMA_ENABLED: ${OLLAMA_ENABLED:-false}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach Ollama running on the host
+    volumes:
+      - uploads:/data/uploads
+
+volumes:
+  pgdata:
+  uploads:

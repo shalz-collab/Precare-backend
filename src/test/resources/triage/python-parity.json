@@ -1,0 +1,845 @@
+[
+ {
+  "file": "anc_report.txt",
+  "text": "Antenatal Checkup Report\nPatient Name: Mrs. Priya Sharma\nAge: 29 years\nGestational Age: 28 weeks\nBP: 118/76 mmHg\nPulse: 82 bpm\nHemoglobin: 12.1 g/dl\nFasting Blood Sugar: 88 mg/dl\nUrine Albumin: Nil\nFHR: 142 bpm\nWeight: 64.5 kg\nEDD: 12/03/2027",
+  "is_pregnancy_report": true,
+  "risk": "FINE",
+  "score": 0.2,
+  "patient_name": "Priya Sharma",
+  "age": 29,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "118/76 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "normal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Maternal Pulse Rate",
+    "value": "82 bpm",
+    "normal_range": "60 - 99 bpm",
+    "status": "normal",
+    "description": "Maternal cardiac frequency monitoring."
+   },
+   {
+    "name": "Hemoglobin (Hb)",
+    "value": "12.1 g/dL",
+    "normal_range": "11.0 - 14.0 g/dL",
+    "status": "normal",
+    "description": "Critical prenatal biomarker for detecting maternal anemia and ensuring adequate fetal oxygenation."
+   },
+   {
+    "name": "Fasting Blood Sugar",
+    "value": "88 mg/dL",
+    "normal_range": "70 - 95 mg/dL",
+    "status": "normal",
+    "description": "Fasting plasma glucose screening for gestational diabetes mellitus (GDM)."
+   },
+   {
+    "name": "Urine Protein / Albumin",
+    "value": "Nil / Normal",
+    "normal_range": "Nil / Negative",
+    "status": "normal",
+    "description": "Primary diagnostic marker for preeclampsia and renal workload."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "28 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   },
+   {
+    "name": "Fetal Heart Rate (FHR)",
+    "value": "142 bpm",
+    "normal_range": "110 - 160 bpm",
+    "status": "normal",
+    "description": "Continuous ultrasound fetal cardiac frequency monitoring."
+   },
+   {
+    "name": "Maternal Weight",
+    "value": "64.5 kg",
+    "normal_range": "Monitored per trimester gain",
+    "status": "normal",
+    "description": "Maternal body mass index monitoring."
+   },
+   {
+    "name": "Expected Delivery Date (EDD)",
+    "value": "12/03/2027",
+    "normal_range": "Calculated by Naegele's rule",
+    "status": "normal",
+    "description": "Estimated clinical delivery milestone based on ultrasound parameters."
+   }
+  ],
+  "reason": "Healthy pregnancy report for Priya Sharma: All detected prenatal markers align comfortably within standard healthy prenatal ranges.",
+  "recommendation": "Continue routine prenatal care and maintain daily hydration & nutrition.",
+  "key_signals": [
+   "bp:118/76",
+   "pulse:82bpm",
+   "hb:12.1"
+  ]
+ },
+ {
+  "file": "visit.txt",
+  "text": "Prenatal visit. Name: Kavya Rao\nAge 37 yrs\nBlood pressure 136/88 mmHg\nHb 10.4 g/dl\nGA 30 weeks",
+  "is_pregnancy_report": true,
+  "risk": "MODERATE",
+  "score": 0.68,
+  "patient_name": "Kavya Rao",
+  "age": 37,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "136/88 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "abnormal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Hemoglobin (Hb)",
+    "value": "10.4 g/dL",
+    "normal_range": "11.0 - 14.0 g/dL",
+    "status": "abnormal",
+    "description": "Critical prenatal biomarker for detecting maternal anemia and ensuring adequate fetal oxygenation."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "30 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   }
+  ],
+  "reason": "Observational pregnancy biomarkers noted for Kavya Rao: Elevated BP (136/88 mmHg), Mild Anemia (Hb 10.4 g/dL), Advanced Maternal Age (37 Yrs).",
+  "recommendation": "Nearest doctor auto-scheduled. Please confirm your prenatal consultation.",
+  "key_signals": [
+   "bp:136/88",
+   "hb:10.4",
+   "advanced_maternal_age:37"
+  ]
+ },
+ {
+  "file": "scan.txt",
+  "text": "Obstetric ultrasound\nPatient: Meena K\nBP 150/100\nUrine protein: ++\nFetal heart rate 120 bpm\nPOG 34 wks",
+  "is_pregnancy_report": true,
+  "risk": "DANGER",
+  "score": 0.95,
+  "patient_name": "Meena K",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "150/100 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "abnormal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Urine Protein / Albumin",
+    "value": "++ (Moderate)",
+    "normal_range": "Nil / Negative",
+    "status": "abnormal",
+    "description": "Primary diagnostic marker for preeclampsia and renal workload."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "34 wks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   },
+   {
+    "name": "Fetal Heart Rate (FHR)",
+    "value": "120 bpm",
+    "normal_range": "110 - 160 bpm",
+    "status": "normal",
+    "description": "Continuous ultrasound fetal cardiac frequency monitoring."
+   }
+  ],
+  "reason": "Critical high risk detected for Meena K: Severe Hypertension (150/100 mmHg), Urine Proteinuria Detected (Preeclampsia Risk).",
+  "recommendation": "Critical High Risk Detected — Emergency Protocol & Doctor Auto-Booked. Immediate obstetric emergency care initiated.",
+  "key_signals": [
+   "bp:150/100",
+   "proteinuria:positive"
+  ]
+ },
+ {
+  "file": "labs.txt",
+  "text": "Pregnancy lab profile\nHaemoglobin (Hb): 8.1 g/dL\nRandom blood sugar 145 mg/dl\nSpO2: 93 %\nRespiratory rate: 26\nTemperature: 101.2 F\nPlatelet count 1.2 lakhs/cumm\nTSH 3.4 uIU/ml\n32 weeks",
+  "is_pregnancy_report": true,
+  "risk": "DANGER",
+  "score": 0.95,
+  "patient_name": "Labs",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Respiratory Rate",
+    "value": "26 /min",
+    "normal_range": "12 - 20 /min",
+    "status": "abnormal",
+    "description": "Maternal respiratory ventilation rate."
+   },
+   {
+    "name": "Oxygen Saturation (SpO₂)",
+    "value": "93 %",
+    "normal_range": "95 - 100 %",
+    "status": "abnormal",
+    "description": "Peripheral arterial blood oxygen saturation."
+   },
+   {
+    "name": "Body Temperature",
+    "value": "101.2 °F",
+    "normal_range": "97.0 - 99.0 °F (36.5 - 37.5 °C)",
+    "status": "abnormal",
+    "description": "Maternal thermoregulation and maternal fever screening."
+   },
+   {
+    "name": "Hemoglobin (Hb)",
+    "value": "8.1 g/dL",
+    "normal_range": "11.0 - 14.0 g/dL",
+    "status": "abnormal",
+    "description": "Critical prenatal biomarker for detecting maternal anemia and ensuring adequate fetal oxygenation."
+   },
+   {
+    "name": "Blood Glucose (FBS / RBS)",
+    "value": "145 mg/dL",
+    "normal_range": "70 - 99 mg/dL",
+    "status": "abnormal",
+    "description": "Screens for gestational diabetes mellitus (GDM) during pregnancy."
+   },
+   {
+    "name": "TSH (Thyroid)",
+    "value": "3.4 mIU/L",
+    "normal_range": "0.5 - 2.5 mIU/L (Trimester Target)",
+    "status": "abnormal",
+    "description": "Maternal thyroid function and endocrine balance monitoring."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "32 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   },
+   {
+    "name": "Platelet Count",
+    "value": "1.2 Lakhs/µL",
+    "normal_range": "1.5 - 4.5 Lakhs/µL",
+    "status": "abnormal",
+    "description": "Coagulation metric to assess risk of prenatal thrombocytopenia and bleeding."
+   }
+  ],
+  "reason": "Critical high risk detected for Labs: Low Oxygen Saturation (93%), Severe Anemia (Hb 8.1 g/dL), Elevated Blood Glucose (145.0 mg/dL).",
+  "recommendation": "Critical High Risk Detected — Emergency Protocol & Doctor Auto-Booked. Immediate obstetric emergency care initiated.",
+  "key_signals": [
+   "rr:26/min",
+   "spo2:93%",
+   "hb:8.1",
+   "glucose:145.0"
+  ]
+ },
+ {
+  "file": "receipt.txt",
+  "text": "Invoice for maternity ward stay, 28 weeks, BP 120/80",
+  "is_pregnancy_report": false,
+  "risk": "FINE",
+  "score": 0.2,
+  "patient_name": "Receipt",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "120/80 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "normal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "28 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   }
+  ],
+  "reason": "Healthy pregnancy report for Receipt: All detected prenatal markers align comfortably within standard healthy prenatal ranges.",
+  "recommendation": "Continue routine prenatal care and maintain daily hydration & nutrition.",
+  "key_signals": [
+   "bp:120/80"
+  ]
+ },
+ {
+  "file": "short.txt",
+  "text": "pregnant",
+  "is_pregnancy_report": false,
+  "risk": "FINE",
+  "score": 0.2,
+  "patient_name": "Short",
+  "age": 26,
+  "indicators": [],
+  "reason": "Healthy pregnancy report for Short: All detected prenatal markers align comfortably within standard healthy prenatal ranges.",
+  "recommendation": "Continue routine prenatal care and maintain daily hydration & nutrition.",
+  "key_signals": [
+   "no_critical_signals_detected"
+  ]
+ },
+ {
+  "file": "noindicators.txt",
+  "text": "This pregnancy is progressing well, trimester two, no measurements recorded today.",
+  "is_pregnancy_report": false,
+  "risk": "FINE",
+  "score": 0.2,
+  "patient_name": "Noindicators",
+  "age": 26,
+  "indicators": [],
+  "reason": "Healthy pregnancy report for Noindicators: All detected prenatal markers align comfortably within standard healthy prenatal ranges.",
+  "recommendation": "Continue routine prenatal care and maintain daily hydration & nutrition.",
+  "key_signals": [
+   "no_critical_signals_detected"
+  ]
+ },
+ {
+  "file": "Lakshmi_Devi_report.txt",
+  "text": "Maternal health check\nBP 124/82 mmHg\nGestational age: 22 weeks + 3 days\nPulse rate 96",
+  "is_pregnancy_report": true,
+  "risk": "FINE",
+  "score": 0.2,
+  "patient_name": "Lakshmi Devi",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "124/82 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "normal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Maternal Pulse Rate",
+    "value": "96 bpm",
+    "normal_range": "60 - 99 bpm",
+    "status": "normal",
+    "description": "Maternal cardiac frequency monitoring."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "22 weeks + 3 days",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   }
+  ],
+  "reason": "Healthy pregnancy report for Lakshmi Devi: All detected prenatal markers align comfortably within standard healthy prenatal ranges.",
+  "recommendation": "Continue routine prenatal care and maintain daily hydration & nutrition.",
+  "key_signals": [
+   "bp:124/82",
+   "pulse:96bpm"
+  ]
+ },
+ {
+  "file": "a1b2c3d4e5f6.txt",
+  "text": "Antenatal visit\nBP 128/84\nHb 11.5 g/dl\nPPBS 132 mg/dl\nFBS 92",
+  "is_pregnancy_report": true,
+  "risk": "FINE",
+  "score": 0.2,
+  "patient_name": "Ananya R",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "128/84 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "normal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Hemoglobin (Hb)",
+    "value": "11.5 g/dL",
+    "normal_range": "11.0 - 14.0 g/dL",
+    "status": "normal",
+    "description": "Critical prenatal biomarker for detecting maternal anemia and ensuring adequate fetal oxygenation."
+   },
+   {
+    "name": "Fasting Blood Sugar",
+    "value": "92 mg/dL",
+    "normal_range": "70 - 95 mg/dL",
+    "status": "normal",
+    "description": "Fasting plasma glucose screening for gestational diabetes mellitus (GDM)."
+   },
+   {
+    "name": "Postprandial Blood Sugar (PP)",
+    "value": "132 mg/dL",
+    "normal_range": "< 120 mg/dL",
+    "status": "abnormal",
+    "description": "Postprandial glycemic load evaluation for gestational diabetes management."
+   }
+  ],
+  "reason": "Healthy pregnancy report for Ananya R: All detected prenatal markers align comfortably within standard healthy prenatal ranges.",
+  "recommendation": "Continue routine prenatal care and maintain daily hydration & nutrition.",
+  "key_signals": [
+   "bp:128/84",
+   "hb:11.5"
+  ]
+ },
+ {
+  "file": "x.txt",
+  "text": "ANC card\nMs. Anitha Joseph Age/Sex: 34 F\nBlood pressure (sitting): 142/92 mmHg\nUrine albumin trace\nFHR 168 bpm\nplatelets 165,000 /ul",
+  "is_pregnancy_report": true,
+  "risk": "DANGER",
+  "score": 0.95,
+  "patient_name": "Anitha Joseph",
+  "age": 34,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "142/92 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "abnormal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Body Temperature",
+    "value": "34.0 °C",
+    "normal_range": "97.0 - 99.0 °F (36.5 - 37.5 °C)",
+    "status": "abnormal",
+    "description": "Maternal thermoregulation and maternal fever screening."
+   },
+   {
+    "name": "Urine Protein / Albumin",
+    "value": "+ (Trace)",
+    "normal_range": "Nil / Negative",
+    "status": "abnormal",
+    "description": "Primary diagnostic marker for preeclampsia and renal workload."
+   },
+   {
+    "name": "Fetal Heart Rate (FHR)",
+    "value": "168 bpm",
+    "normal_range": "110 - 160 bpm",
+    "status": "abnormal",
+    "description": "Continuous ultrasound fetal cardiac frequency monitoring."
+   },
+   {
+    "name": "Platelet Count",
+    "value": "165,000 /µL",
+    "normal_range": "1.5 - 4.5 Lakhs/µL",
+    "status": "normal",
+    "description": "Coagulation metric to assess risk of prenatal thrombocytopenia and bleeding."
+   }
+  ],
+  "reason": "Critical high risk detected for Anitha Joseph: Blood Pressure (142/92 mmHg), Urine Proteinuria Detected (Preeclampsia Risk).",
+  "recommendation": "Critical High Risk Detected — Emergency Protocol & Doctor Auto-Booked. Immediate obstetric emergency care initiated.",
+  "key_signals": [
+   "bp:142/92",
+   "proteinuria:positive"
+  ]
+ },
+ {
+  "file": "y.txt",
+  "text": "Prenatal report: preeclampsia ruled out. BP 116/74. Hb 12.4 g/dl. 20 weeks.",
+  "is_pregnancy_report": true,
+  "risk": "DANGER",
+  "score": 0.95,
+  "patient_name": "Ananya R",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "116/74 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "normal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Hemoglobin (Hb)",
+    "value": "12.4 g/dL",
+    "normal_range": "11.0 - 14.0 g/dL",
+    "status": "normal",
+    "description": "Critical prenatal biomarker for detecting maternal anemia and ensuring adequate fetal oxygenation."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "20 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   }
+  ],
+  "reason": "Critical high risk detected for Ananya R: Blood Pressure (116/74 mmHg), High Risk Triage Classification.",
+  "recommendation": "Critical High Risk Detected — Emergency Protocol & Doctor Auto-Booked. Immediate obstetric emergency care initiated.",
+  "key_signals": [
+   "bp:116/74",
+   "hb:12.4",
+   "high_risk_flag"
+  ]
+ },
+ {
+  "file": "z.txt",
+  "text": "Obstetric note\nPatient Name\nRadhika Menon\nGestational Age 26 weeks\nPulse 118 bpm\nTemp 37.2 C\nBlood glucose 98 mg/dl",
+  "is_pregnancy_report": true,
+  "risk": "DANGER",
+  "score": 0.95,
+  "patient_name": "Radhika Me",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Maternal Pulse Rate",
+    "value": "118 bpm",
+    "normal_range": "60 - 99 bpm",
+    "status": "abnormal",
+    "description": "Maternal cardiac frequency monitoring."
+   },
+   {
+    "name": "Body Temperature",
+    "value": "37.2 °C",
+    "normal_range": "97.0 - 99.0 °F (36.5 - 37.5 °C)",
+    "status": "normal",
+    "description": "Maternal thermoregulation and maternal fever screening."
+   },
+   {
+    "name": "Blood Glucose (FBS / RBS)",
+    "value": "98 mg/dL",
+    "normal_range": "70 - 99 mg/dL",
+    "status": "normal",
+    "description": "Screens for gestational diabetes mellitus (GDM) during pregnancy."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "26 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   }
+  ],
+  "reason": "Critical high risk detected for Radhika Me: Abnormal Pulse Rate (118 bpm).",
+  "recommendation": "Critical High Risk Detected — Emergency Protocol & Doctor Auto-Booked. Immediate obstetric emergency care initiated.",
+  "key_signals": [
+   "pulse:118bpm",
+   "glucose:98.0"
+  ]
+ },
+ {
+  "file": "w.txt",
+  "text": "Antenatal profile. Mother's Name: Sunita. Respiratory 18. SpO2 98 %. Hb 13 g/dl. BP 110/70 mmHg. Expected date of delivery: 05 Jan 2027",
+  "is_pregnancy_report": true,
+  "risk": "FINE",
+  "score": 0.2,
+  "patient_name": "Sunita. Respiratory",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "110/70 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "normal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Respiratory Rate",
+    "value": "18 /min",
+    "normal_range": "12 - 20 /min",
+    "status": "normal",
+    "description": "Maternal respiratory ventilation rate."
+   },
+   {
+    "name": "Oxygen Saturation (SpO₂)",
+    "value": "98 %",
+    "normal_range": "95 - 100 %",
+    "status": "normal",
+    "description": "Peripheral arterial blood oxygen saturation."
+   },
+   {
+    "name": "Hemoglobin (Hb)",
+    "value": "13.0 g/dL",
+    "normal_range": "11.0 - 14.0 g/dL",
+    "status": "normal",
+    "description": "Critical prenatal biomarker for detecting maternal anemia and ensuring adequate fetal oxygenation."
+   },
+   {
+    "name": "Expected Delivery Date (EDD)",
+    "value": "05 Jan 2027",
+    "normal_range": "Calculated by Naegele's rule",
+    "status": "normal",
+    "description": "Estimated clinical delivery milestone based on ultrasound parameters."
+   }
+  ],
+  "reason": "Healthy pregnancy report for Sunita. Respiratory: All detected prenatal markers align comfortably within standard healthy prenatal ranges.",
+  "recommendation": "Continue routine prenatal care and maintain daily hydration & nutrition.",
+  "key_signals": [
+   "bp:110/70",
+   "rr:18/min",
+   "spo2:98%",
+   "hb:13.0"
+  ]
+ },
+ {
+  "file": "v.txt",
+  "text": "Gestation 36 weeks, fetal heart 95 bpm, BP 122/80, beta hCG 12000 mIU/ml",
+  "is_pregnancy_report": true,
+  "risk": "DANGER",
+  "score": 0.95,
+  "patient_name": "Ananya R",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "122/80 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "normal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "36 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   },
+   {
+    "name": "Fetal Heart Rate (FHR)",
+    "value": "95 bpm",
+    "normal_range": "110 - 160 bpm",
+    "status": "abnormal",
+    "description": "Continuous ultrasound fetal cardiac frequency monitoring."
+   }
+  ],
+  "reason": "Critical high risk detected for Ananya R: Blood Pressure (122/80 mmHg).",
+  "recommendation": "Critical High Risk Detected — Emergency Protocol & Doctor Auto-Booked. Immediate obstetric emergency care initiated.",
+  "key_signals": [
+   "bp:122/80"
+  ]
+ },
+ {
+  "file": "u.txt",
+  "text": "Pregnancy follow up\nUrine protein\n\n+2\nBP 130/80\nage 41",
+  "is_pregnancy_report": true,
+  "risk": "MODERATE",
+  "score": 0.68,
+  "patient_name": "Ananya R",
+  "age": 41,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "130/80 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "abnormal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Urine Protein / Albumin",
+    "value": "+ (Trace)",
+    "normal_range": "Nil / Negative",
+    "status": "abnormal",
+    "description": "Primary diagnostic marker for preeclampsia and renal workload."
+   }
+  ],
+  "reason": "Observational pregnancy biomarkers noted for Ananya R: Elevated BP (130/80 mmHg), Advanced Maternal Age (41 Yrs), Trace Proteinuria.",
+  "recommendation": "Nearest doctor auto-scheduled. Please confirm your prenatal consultation.",
+  "key_signals": [
+   "bp:130/80",
+   "proteinuria:positive",
+   "advanced_maternal_age:41"
+  ]
+ },
+ {
+  "file": "t.txt",
+  "text": "pregnancy test patient report\nName: test\nBP 112/72\nHb 11.8 g/dl\n18 weeks",
+  "is_pregnancy_report": true,
+  "risk": "FINE",
+  "score": 0.2,
+  "patient_name": "Ananya R",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "112/72 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "normal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Hemoglobin (Hb)",
+    "value": "11.8 g/dL",
+    "normal_range": "11.0 - 14.0 g/dL",
+    "status": "normal",
+    "description": "Critical prenatal biomarker for detecting maternal anemia and ensuring adequate fetal oxygenation."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "18 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   }
+  ],
+  "reason": "Healthy pregnancy report for Ananya R: All detected prenatal markers align comfortably within standard healthy prenatal ranges.",
+  "recommendation": "Continue routine prenatal care and maintain daily hydration & nutrition.",
+  "key_signals": [
+   "bp:112/72",
+   "hb:11.8"
+  ]
+ },
+ {
+  "file": "s.txt",
+  "text": "Prenatal\nGDM screening: gestational diabetes suspected\nFBS 101 mg/dl\n29 weeks",
+  "is_pregnancy_report": true,
+  "risk": "DANGER",
+  "score": 0.95,
+  "patient_name": "Ananya R",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Fasting Blood Sugar",
+    "value": "101 mg/dL",
+    "normal_range": "70 - 95 mg/dL",
+    "status": "abnormal",
+    "description": "Fasting plasma glucose screening for gestational diabetes mellitus (GDM)."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "29 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   }
+  ],
+  "reason": "Critical high risk detected for Ananya R: High Risk Triage Classification.",
+  "recommendation": "Critical High Risk Detected — Emergency Protocol & Doctor Auto-Booked. Immediate obstetric emergency care initiated.",
+  "key_signals": [
+   "high_risk_flag"
+  ]
+ },
+ {
+  "file": "r.txt",
+  "text": "Antenatal lab\nHemoglobin 9.6 g%\nTSH 0.3\nPlatelet Count\n2.1 lakhs/ul\n24 weeks\nWt: 70 kg",
+  "is_pregnancy_report": true,
+  "risk": "MODERATE",
+  "score": 0.68,
+  "patient_name": "Ananya R",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Hemoglobin (Hb)",
+    "value": "9.6 g/dL",
+    "normal_range": "11.0 - 14.0 g/dL",
+    "status": "abnormal",
+    "description": "Critical prenatal biomarker for detecting maternal anemia and ensuring adequate fetal oxygenation."
+   },
+   {
+    "name": "TSH (Thyroid)",
+    "value": "0.3 mIU/L",
+    "normal_range": "0.5 - 2.5 mIU/L (Trimester Target)",
+    "status": "abnormal",
+    "description": "Maternal thyroid function and endocrine balance monitoring."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "24 weeks\nWt",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   },
+   {
+    "name": "Platelet Count",
+    "value": "2.1 Lakhs/µL",
+    "normal_range": "1.5 - 4.5 Lakhs/µL",
+    "status": "normal",
+    "description": "Coagulation metric to assess risk of prenatal thrombocytopenia and bleeding."
+   },
+   {
+    "name": "Maternal Weight",
+    "value": "70 kg",
+    "normal_range": "Monitored per trimester gain",
+    "status": "normal",
+    "description": "Maternal body mass index monitoring."
+   }
+  ],
+  "reason": "Observational pregnancy biomarkers noted for Ananya R: Mild Anemia (Hb 9.6 g/dL).",
+  "recommendation": "Nearest doctor auto-scheduled. Please confirm your prenatal consultation.",
+  "key_signals": [
+   "hb:9.6"
+  ]
+ },
+ {
+  "file": "q.txt",
+  "text": "Maternal checkup, 31 weeks. Pulse 48 bpm. BP 100/64.",
+  "is_pregnancy_report": true,
+  "risk": "DANGER",
+  "score": 0.95,
+  "patient_name": "Ananya R",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Blood Pressure",
+    "value": "100/64 mmHg",
+    "normal_range": "90/60 - 120/80 mmHg",
+    "status": "normal",
+    "description": "Maternal blood pressure to screen for gestational hypertension and preeclampsia."
+   },
+   {
+    "name": "Maternal Pulse Rate",
+    "value": "48 bpm",
+    "normal_range": "60 - 99 bpm",
+    "status": "abnormal",
+    "description": "Maternal cardiac frequency monitoring."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "31 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   }
+  ],
+  "reason": "Critical high risk detected for Ananya R: Blood Pressure (100/64 mmHg), Abnormal Pulse Rate (48 bpm).",
+  "recommendation": "Critical High Risk Detected — Emergency Protocol & Doctor Auto-Booked. Immediate obstetric emergency care initiated.",
+  "key_signals": [
+   "bp:100/64",
+   "pulse:48bpm"
+  ]
+ },
+ {
+  "file": "p.txt",
+  "text": "Prenatal visit 16 weeks, temperature 98.6 F, blood sugar 76 mg/dl, protein: negative",
+  "is_pregnancy_report": true,
+  "risk": "FINE",
+  "score": 0.2,
+  "patient_name": "Ananya R",
+  "age": 26,
+  "indicators": [
+   {
+    "name": "Body Temperature",
+    "value": "98.6 °F",
+    "normal_range": "97.0 - 99.0 °F (36.5 - 37.5 °C)",
+    "status": "normal",
+    "description": "Maternal thermoregulation and maternal fever screening."
+   },
+   {
+    "name": "Blood Glucose (FBS / RBS)",
+    "value": "76 mg/dL",
+    "normal_range": "70 - 99 mg/dL",
+    "status": "normal",
+    "description": "Screens for gestational diabetes mellitus (GDM) during pregnancy."
+   },
+   {
+    "name": "Urine Protein / Albumin",
+    "value": "negative",
+    "normal_range": "Nil / Negative",
+    "status": "normal",
+    "description": "Primary diagnostic marker for preeclampsia and renal workload."
+   },
+   {
+    "name": "Gestational Age (POG)",
+    "value": "16 weeks",
+    "normal_range": "37 - 42 Weeks (Term)",
+    "status": "normal",
+    "description": "Current gestational duration calculated from LMP or ultrasound biometry."
+   }
+  ],
+  "reason": "Healthy pregnancy report for Ananya R: All detected prenatal markers align comfortably within standard healthy prenatal ranges.",
+  "recommendation": "Continue routine prenatal care and maintain daily hydration & nutrition.",
+  "key_signals": [
+   "glucose:76.0"
+  ]
+ }
+]

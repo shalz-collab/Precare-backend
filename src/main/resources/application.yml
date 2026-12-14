@@ -1,0 +1,127 @@
+# Default profile: zero-setup local development on an embedded H2 database (PostgreSQL mode).
+# Production: run with SPRING_PROFILES_ACTIVE=postgres (see application-postgres.yml).
+
+server:
+  port: ${PORT:8000}
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: precare-backend
+  datasource:
+    url: jdbc:h2:file:./data/precare;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;AUTO_SERVER=TRUE
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    # One JSON convention for every client (matches the existing iOS app and the original API).
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: always
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+springdoc:
+  api-docs:
+    path: /openapi.json
+  swagger-ui:
+    path: /docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+precare:
+  timezone: ${PRECARE_TIMEZONE:Asia/Kolkata}
+  jwt:
+    # Dev-only default. Production profiles require PRECARE_JWT_SECRET (>= 32 bytes).
+    secret: ${PRECARE_JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
+    issuer: precare
+    access-token-ttl: ${PRECARE_ACCESS_TOKEN_TTL:60m}
+    refresh-token-ttl: ${PRECARE_REFRESH_TOKEN_TTL:30d}
+  auth:
+    self-registration-roles: ${PRECARE_SELF_REGISTRATION_ROLES:PATIENT,DOCTOR,EMERGENCY,HEALTHCARE_STAFF}
+    password-reset-ttl: 30m
+    supabase:
+      url: ${SUPABASE_URL:}
+      anon-key: ${SUPABASE_ANON_KEY:}
+  storage:
+    local-dir: ${PRECARE_STORAGE_DIR:./uploads}
+    max-upload-bytes: 20971520
+  ocr:
+    tesseract-command: ${PRECARE_TESSERACT_COMMAND:tesseract}
+    timeout: 60s
+  ai:
+    # Ask Maya answers from built-in rules first. Questions the rules don't cover go to these
+    # providers, tried in order; a provider that is rate-limited or failing is skipped for a while.
+    # A provider without its API key is simply left out, so set only the keys you have.
+    enabled: ${PRECARE_AI_ENABLED:true}
+    order: ${PRECARE_AI_ORDER:gemini,groq,openrouter,ollama,claude}
+    timeout: ${PRECARE_AI_TIMEOUT:20s}
+    total-timeout: ${PRECARE_AI_TOTAL_TIMEOUT:45s}
+    max-tokens: 1024
+    temperature: 0.3
+    # Puts the user's latest risk level and vitals in the prompt. Free tiers of some providers may
+    # use prompts to improve their models: set false (or use only ollama) if that is not acceptable.
+    share-health-context: ${PRECARE_AI_SHARE_HEALTH_CONTEXT:true}
+    providers:
+      gemini:            # Google AI Studio free tier - key: https://aistudio.google.com/apikey
+        type: openai
+        enabled: true
+        base-url: https://generativelanguage.googleapis.com/v1beta/openai
+        api-key: ${GEMINI_API_KEY:}
+        model: ${GEMINI_MODEL:gemini-flash-latest}
+        key-required: true
+        reasoning-effort: ${GEMINI_REASONING_EFFORT:low}
+      groq:              # Groq free tier - key: https://console.groq.com/keys
+        type: openai
+        enabled: true
+        base-url: https://api.groq.com/openai/v1
+        api-key: ${GROQ_API_KEY:}
+        model: ${GROQ_MODEL:openai/gpt-oss-120b}
+        key-required: true
+        reasoning-effort: ${GROQ_REASONING_EFFORT:low}
+      openrouter:        # OpenRouter free models - key: https://openrouter.ai/keys
+        type: openai
+        enabled: true
+        base-url: https://openrouter.ai/api/v1
+        api-key: ${OPENROUTER_API_KEY:}
+        model: ${OPENROUTER_MODEL:openrouter/free}
+        key-required: true
+        reasoning-effort: ""
+      ollama:            # Local models, no key, data stays on your server - https://ollama.com
+        type: openai
+        enabled: ${OLLAMA_ENABLED:false}
+        base-url: ${OLLAMA_BASE_URL:http://localhost:11434/v1}
+        api-key: ""
+        model: ${OLLAMA_MODEL:llama3.2}
+        key-required: false
+        reasoning-effort: ""
+      claude:            # Anthropic, paid - optional last resort
+        type: anthropic
+        enabled: true
+        base-url: ""
+        api-key: ${ANTHROPIC_API_KEY:}
+        model: ${PRECARE_CLAUDE_MODEL:claude-opus-5-5}
+        key-required: true
+        reasoning-effort: ""
+  cors:
+    allowed-origins: ${PRECARE_CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
