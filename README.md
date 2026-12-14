@@ -148,3 +148,27 @@ The schema is new: public IDs such as `usr_…` and `rep_…`, normalized tables
 - Set a strong `PRECARE_JWT_SECRET` in production. With the `postgres` profile, the app won't start without it.
 - `NotificationService` only logs by default. Wire in real SMS and push providers before relying on emergency alerts.
 - Uploaded files are stored under opaque keys and are only served through the authenticated `/reports/{id}/file` endpoint.
+
+## Deploying for free (Render + Neon)
+
+The backend runs on Render's free web service (512 MB, 0.1 CPU, sleeps after 15 minutes idle).
+The database is Neon's free Postgres, because Render's free Postgres is deleted after 30 days.
+`render.yaml` holds the service settings, including JVM limits that fit 512 MB.
+
+1. **Database:** create a project at [neon.com](https://neon.com). In *Connect*, turn **off**
+   "Connection pooling" so Flyway gets a direct connection. From the string
+   `postgresql://USER:PASSWORD@HOST/DB?sslmode=require`, take:
+   - `DB_URL` = `jdbc:postgresql://HOST/DB?sslmode=require`
+   - `DB_USERNAME` = `USER`, `DB_PASSWORD` = `PASSWORD`
+2. **Backend:** at [render.com](https://render.com) choose **New → Blueprint**, connect this GitHub
+   repository, and enter the three `DB_*` values when asked. AI keys are optional. The first build
+   and start take several minutes. Check `https://<service>.onrender.com/health`.
+3. **Keep it awake (optional):** a free monitor such as UptimeRobot calling `/health` every
+   10 minutes avoids the one-minute cold start. One service running all month fits in the
+   750 free instance-hours.
+
+Limits of the free setup:
+- Uploaded report files are stored on the instance's disk and are lost on restart or redeploy.
+  The analysis results are kept in the database.
+- E-mail is only logged, so password-reset codes are not delivered until an e-mail provider is
+  configured (see `notify/NotificationService`).

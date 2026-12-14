@@ -6,3 +6,6 @@ uploads/
 .idea/
 .vscode/
 *.iml
+.neon
+.env.local
+.env.render
